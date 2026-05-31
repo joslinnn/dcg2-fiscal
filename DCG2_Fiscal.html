@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0f0f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DCG2 Fiscal">
+<title>DCG2 — Fiscalité</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#0f0f13;color:#f1f0ff;font-family:'Syne',sans-serif;min-height:100vh;overscroll-behavior:none}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:#2a2a38;border-radius:2px}
+.mono{font-family:'DM Mono',monospace}
+input,button{font-family:inherit}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.95)}100%{transform:scale(1)}}
+.fade{animation:fadeUp .25s ease}
+.pop{animation:pop .15s ease}
+
+/* Layout */
+#app{min-height:100vh;padding-bottom:72px}
+.view{max-width:600px;margin:0 auto;padding:20px 14px;animation:fadeUp .25s ease}
+.fixed-nav{position:fixed;bottom:0;left:0;right:0;background:#16161d;border-top:1px solid #2a2a38;display:flex;justify-content:center;z-index:100}
+.nav-btn{flex:1;max-width:120px;padding:10px 0;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:color .15s}
+.nav-btn span.icon{font-size:20px}
+.nav-btn span.lbl{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+
+/* Cards */
+.card{background:#1c1c26;border:1px solid #2a2a38;border-radius:14px;padding:16px}
+.card+.card{margin-top:10px}
+
+/* Buttons */
+.btn{border:none;border-radius:10px;font-weight:700;cursor:pointer;transition:all .15s;letter-spacing:.3px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#7c6af7;color:#fff;padding:12px 20px;font-size:14px;width:100%}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-ghost{background:#16161d;color:#8b8ba7;border:1px solid #2a2a38;padding:10px 16px;font-size:13px;width:100%}
+
+/* Progress bar */
+.prog-wrap{background:#2a2a38;border-radius:99px;height:8px;overflow:hidden}
+.prog-bar{height:100%;border-radius:99px;transition:width .5s ease}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid transparent;white-space:nowrap;transition:all .15s}
+.badge:active{transform:scale(.95)}
+
+/* Filter chips */
+.chip{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid #2a2a38;background:#16161d;color:#8b8ba7;text-transform:uppercase;letter-spacing:.5px;transition:all .15s}
+.chip.active{border-color:currentColor}
+.chip:active{transform:scale(.95)}
+
+/* Article card */
+.art-card{background:#1c1c26;border:1px solid #2a2a38;border-radius:10px;padding:12px;margin-bottom:7px;border-left-width:3px}
+.art-num{font-family:'DM Mono',monospace;font-size:12px;font-weight:600}
+.art-idee{font-size:12px;font-weight:600;color:#f1f0ff;margin:3px 0}
+.art-cont{font-size:11px;color:#8b8ba7;line-height:1.5}
+.art-meta{font-size:9px;color:#4a4a6a;background:#0f0f13;padding:1px 5px;border-radius:4px}
+.art-footer{display:flex;justify-content:flex-end;margin-top:8px}
+
+/* Quiz */
+.quiz-card{border-radius:16px;padding:20px;min-height:150px;border:2px solid transparent;margin-bottom:14px}
+.quiz-label{font-size:9px;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+.quiz-question{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;line-height:1.4;color:#f1f0ff}
+.quiz-sub{font-size:12px;color:#8b8ba7;margin-top:6px}
+.answer-card{background:#1c1c26;border:1px solid #2a2a38;border-radius:12px;padding:14px;margin-bottom:14px}
+.answer-label{font-size:9px;color:#8b8ba7;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+.answer-text{font-family:'DM Mono',monospace;font-size:13px;color:#f1f0ff;line-height:1.6}
+.quiz-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* Search */
+.search-input{width:100%;background:#1c1c26;border:1px solid #2a2a38;color:#f1f0ff;border-radius:10px;padding:9px 12px;font-size:13px;outline:none;margin-bottom:10px}
+.search-input:focus{border-color:#7c6af7}
+
+/* Cat stats grid */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.cat-card{border-radius:10px;padding:10px 12px}
+.cat-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.cat-pct{font-size:11px;font-weight:700}
+.cat-prog{border-radius:99px;height:4px;overflow:hidden;margin:6px 0}
+.cat-prog-bar{height:100%;border-radius:99px}
+.cat-info{font-size:9px;color:#8b8ba7}
+
+/* Score display */
+.score-big{font-size:42px;font-weight:800;color:#7c6af7;margin:8px 0}
+.score-msg{font-size:15px;font-weight:600;color:#f1f0ff;margin-bottom:24px}
+
+/* Stat row */
+.stat-row{display:flex;gap:14px;margin-top:14px}
+.stat-item{flex:1;text-align:center}
+.stat-val{font-size:18px;font-weight:800}
+.stat-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#4a4a6a}
+
+/* Filters row */
+.filters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+
+/* Quiz filter btns */
+.qbtn{background:#16161d;border:1px solid #2a2a38;color:#f1f0ff;padding:11px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;text-align:left;width:100%;margin-bottom:8px;transition:all .15s}
+.qbtn:active{transform:scale(.98)}
+
+/* Empty state */
+.empty{text-align:center;padding:40px 20px}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty-title{font-size:16px;font-weight:700;margin-bottom:8px}
+.empty-sub{font-size:13px;color:#8b8ba7;margin-bottom:20px}
+
+/* Result screen */
+.result-screen{text-align:center;padding:40px 20px;max-width:400px;margin:0 auto}
+.result-icon{font-size:60px;margin-bottom:12px}
+.result-title{font-size:22px;font-weight:800;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// DONNÉES
+// ══════════════════════════════════════════════════════════════════
+const CATS = {
+  TVA:{bg:"#0d1f3c",accent:"#3b82f6",label:"TVA"},
+  IR:{bg:"#0d2818",accent:"#22c55e",label:"IR / BIC"},
+  IS:{bg:"#1a0d2e",accent:"#a855f7",label:"IS"},
+  PARTICULIER:{bg:"#2a1500",accent:"#f97316",label:"Particuliers"},
+  CF:{bg:"#1a1a1a",accent:"#94a3b8",label:"Contrôle fiscal"},
+};
+const STATUS = {
+  "Pas appris":{color:"#ef4444",bg:"#2d0f0f",emoji:"❌"},
+  "En cours":{color:"#eab308",bg:"#2d220a",emoji:"📖"},
+  "Acquis":{color:"#22c55e",bg:"#0a2d16",emoji:"✅"},
+};
+const ARTS=[
+  {id:1,cat:"TVA",src:"CGI",art:"Art. 256",idee:"Opérations imposables TVA",cont:"Livraisons de biens et PSS à titre onéreux par un assujetti agissant en tant que tel.",prio:1},
+  {id:2,cat:"TVA",src:"CGI",art:"Art. 256 A",idee:"Définition assujetti",cont:"Toute personne exerçant de façon indépendante une activité économique. Exception : lien de subordination.",prio:1},
+  {id:3,cat:"TVA",src:"CGI",art:"Art. 261",idee:"Exonérations TVA",cont:"Médical/paramédical, enseignement, locations nues habitation, OSBL sous conditions.",prio:1},
+  {id:4,cat:"TVA",src:"CGI",art:"Art. 269",idee:"Fait générateur & exigibilité",cont:"FG = livraison/exécution. Exigibilité : livraison biens / encaissement services / option débits = facturation. AIC : facture ou 15/M+1. Acomptes biens exigibles depuis 2023.",prio:1},
+  {id:5,cat:"TVA",src:"CGI",art:"Art. 271",idee:"Droit à déduction TVA",cont:"4 conditions : être assujetti + facture conforme + TVA exigible fournisseur + affectation à opérations taxables.",prio:1},
+  {id:6,cat:"TVA",src:"CGI",art:"Art. 278",idee:"Taux normal 20 %",cont:"Taux de droit commun applicable par défaut.",prio:1},
+  {id:7,cat:"TVA",src:"CGI",art:"Art. 278 bis",idee:"Taux réduit 5,5 %",cont:"Produits alimentaires, livres, abonnements gaz/élec, travaux économies d'énergie, équipements handicapés.",prio:1},
+  {id:8,cat:"TVA",src:"CGI",art:"Art. 278 sexies",idee:"Taux intermédiaire 10 %",cont:"Restauration, transport voyageurs, travaux rénovation logements, médicaments non remboursables.",prio:1},
+  {id:9,cat:"TVA",src:"CGI",art:"Art. 289",idee:"Facturation obligatoire",cont:"Facture B2B obligatoire. Mentions : date, n°, SIREN vendeur/acheteur, désignation, HT, taux TVA, montant TVA, TTC.",prio:1},
+  {id:10,cat:"TVA",src:"CGI",art:"Art. 293 B",idee:"Franchise en base",cont:"Exo TVA si CA ≤ 85 000 € (négoce) / 37 500 € (services). Mention : « TVA non applicable, art. 293 B du CGI ».",prio:1},
+  {id:11,cat:"TVA",src:"CGI",art:"Ann. II art. 206",idee:"Coefficients de déduction",cont:"TVA déd. = TVA × (C.assujettissement × C.taxation × C.admission). C.admission = 0 : véhicules tourisme, hôtel salariés.",prio:2},
+  {id:12,cat:"TVA",src:"CGI",art:"Ann. II art. 207",idee:"Régularisation prorata",cont:"Si coefficient définitif s'écarte de > 1/10 du provisoire → régularisation obligatoire.",prio:2},
+  {id:13,cat:"TVA",src:"CGI",art:"Ann. II art. 210",idee:"Régularisation immos",cont:"TVA immos régularisable sur 5 ans (biens) ou 20 ans (immeubles) si changement d'affectation.",prio:3},
+  {id:14,cat:"TVA",src:"CGI",art:"Art. 272",idee:"Reversement TVA",cont:"Créance irrécouvrable → récupération TVA collectée. Achat non payé → reversement TVA déduite.",prio:3},
+  {id:15,cat:"TVA",src:"BOFiP",art:"BOI-TVA-CHAMP-10",idee:"Champ TVA commenté",cont:"Définition activité économique indépendante, notion d'assujetti, opérations dans le champ.",prio:4},
+  {id:16,cat:"TVA",src:"BOFiP",art:"BOI-TVA-DED-20-10",idee:"Conditions déduction",cont:"Détail des 4 conditions, lien direct et immédiat avec opération taxable.",prio:4},
+  {id:17,cat:"TVA",src:"BOFiP",art:"BOI-TVA-DED-30-30",idee:"Exclusions déduction",cont:"Véhicules tourisme, logement dirigeants, cadeaux > 73 €, restaurant (conditions).",prio:4},
+  {id:18,cat:"TVA",src:"BOFiP",art:"BOI-TVA-DED-20-20",idee:"Calcul prorata",cont:"Numérateur, dénominateur, exclusions (débours, cessions immos, subventions).",prio:5},
+  {id:19,cat:"TVA",src:"BOFiP",art:"BOI-TVA-DED-60",idee:"Régularisations",cont:"Régularisations prorata provisoire/définitif, régularisations globales immos.",prio:5},
+  {id:20,cat:"TVA",src:"BOFiP",art:"BOI-TVA-BASE-20",idee:"Base d'imposition",cont:"Assiette TVA : prix HT, subventions incluses, rabais exclus si conditions.",prio:6},
+  {id:21,cat:"IR",src:"CGI",art:"Art. 34",idee:"Activités BIC",cont:"BIC : bénéfices des personnes physiques exerçant à titre habituel une activité commerciale, industrielle ou artisanale.",prio:1},
+  {id:22,cat:"IR",src:"CGI",art:"Art. 38",idee:"Bénéfice imposable BIC",cont:"Bénéfice net = produits – charges. Intègre cessions d'actifs. Principe d'annualité.",prio:1},
+  {id:23,cat:"IR",src:"CGI",art:"Art. 39",idee:"Charges déductibles BIC/IS",cont:"5 conditions : intérêt exploitation, comptabilisées, justifiées, rattachées à l'exercice, diminution actif net.",prio:1},
+  {id:24,cat:"IR",src:"CGI",art:"Art. 39 B",idee:"Amortissement minimal",cont:"Amortissement non pratiqué = définitivement perdu. Minimum = linéaire. Différé possible si résultat déficitaire.",prio:1},
+  {id:25,cat:"IR",src:"CGI",art:"Art. 39 1-5°",idee:"Provisions déductibles",cont:"Déductible si : risque probable (pas éventuel), nettement précisé, événement en cours.",prio:1},
+  {id:26,cat:"IR",src:"CGI",art:"Art. 39-2",idee:"Amendes non déductibles",cont:"Sanctions fiscales et pénales jamais déductibles, peu importe leur montant.",prio:1},
+  {id:27,cat:"IR",src:"CGI",art:"Art. 39-4",idee:"Dépenses somptuaires",cont:"Chasse, pêche, résidences de plaisance, yachts → jamais déductibles même si intérêt commercial.",prio:2},
+  {id:28,cat:"IR",src:"CGI",art:"Art. 50-0",idee:"Micro-BIC",cont:"CA ≤ 188 700 € (négoce) / 77 700 € (services). Abattement 71 % ou 50 %. Dispense comptabilité.",prio:2},
+  {id:29,cat:"IR",src:"CGI",art:"Art. 39 duodecies",idee:"CT / LT définition",cont:"CT = détenu < 2 ans OU amortissable (limite amortissements). LT = non amortissable ≥ 2 ans.",prio:1},
+  {id:30,cat:"IR",src:"CGI",art:"Art. 39 terdecies",idee:"Taux PV LT + IP Box",cont:"PV LT : 12,8 % IRPP. IP Box brevets : 10 % IS ou 12,8 % IRPP. Nexus approach depuis 2019.",prio:2},
+  {id:31,cat:"IR",src:"CGI",art:"Art. 39 quaterdecies",idee:"Compensation CT/LT",cont:"MV CT sur PV CT puis résultat. MV LT uniquement sur PV LT (report 10 ans).",prio:2},
+  {id:32,cat:"IR",src:"CGI",art:"Art. 156",idee:"Charges déductibles revenu global",cont:"Pensions alimentaires, versements PER/PERP, déficits BIC/BNC/BA, déficits fonciers.",prio:2},
+  {id:33,cat:"IR",src:"CGI",art:"Art. 151 septies",idee:"Exo PV petites entreprises",cont:"Exo totale si recettes ≤ 250 000 € (négoce) / 90 000 € (services) + activité ≥ 5 ans.",prio:3},
+  {id:34,cat:"IR",src:"CGI",art:"Art. 44 sexies",idee:"Exo zones géographiques",cont:"Exo IR/IS temporaire : entreprises nouvelles dans ZFU, ZRR. Abattements dégressifs.",prio:4},
+  {id:35,cat:"IR",src:"CGI",art:"Art. 72 D bis",idee:"Épargne précaution BA",cont:"Exploitants agricoles au réel : déduction épargne précaution plafond cumulé 150 000 €.",prio:5},
+  {id:36,cat:"IR",src:"BOFiP",art:"BOI-BIC-CHG-10",idee:"Conditions charges",cont:"Détail des 5 conditions de déductibilité, charges non déductibles.",prio:3},
+  {id:37,cat:"IR",src:"BOFiP",art:"BOI-BIC-CHG-30",idee:"Charges non déductibles",cont:"Rémunérations excessives, dépenses personnelles, libéralités, amendes.",prio:3},
+  {id:38,cat:"IR",src:"BOFiP",art:"BOI-BIC-BASE-10",idee:"Résultat BIC",cont:"Rattachement produits/charges à l'exercice, connexion comptabilité/fiscalité.",prio:4},
+  {id:39,cat:"IR",src:"BOFiP",art:"BOI-BIC-PVMV-10",idee:"PV pro commenté",cont:"CT/LT, traitement MV, régimes spéciaux, étalement PV nette CT sur 3 ans.",prio:3},
+  {id:40,cat:"IR",src:"BOFiP",art:"BOI-BIC-PVMV-40",idee:"Exo petites entreprises",cont:"Conditions art. 151 septies, seuils, calcul exonération partielle.",prio:5},
+  {id:41,cat:"IS",src:"CGI",art:"Art. 206",idee:"Champ IS",cont:"SA, SAS, SARL par défaut. Option : EURL, SNC. Sociétés de personnes → IR (translucidité art. 8).",prio:1},
+  {id:42,cat:"IS",src:"CGI",art:"Art. 209",idee:"Territorialité IS",cont:"Seuls bénéfices via établissement stable en France imposables. Filiales étrangères non consolidées.",prio:1},
+  {id:43,cat:"IS",src:"CGI",art:"Art. 219",idee:"Taux IS 25 % / 15 % PME",cont:"Taux normal 25 %. Taux réduit 15 % sur 42 500 premiers € si CA < 10 M€ + capital libéré + ≥ 75 % PP.",prio:1},
+  {id:44,cat:"IS",src:"CGI",art:"Art. 223 A",idee:"Intégration fiscale",cont:"Mère redevable unique IS pour filiales ≥ 95 %. Résultat = somme algébrique. Neutralisation flux intra-groupe.",prio:1},
+  {id:45,cat:"IS",src:"CGI",art:"Art. 223 B",idee:"Résultat d'ensemble",cont:"Neutralisation dividendes, provisions sur titres, abandons créances intra-groupe.",prio:2},
+  {id:46,cat:"IS",src:"CGI",art:"Art. 223 quinquies",idee:"Report en arrière déficits",cont:"Déficit N imputable sur bénéfice N-1. Plafond = min(1 M€, bénéfice N-1 non distribué, déficit N).",prio:2},
+  {id:47,cat:"IS",src:"CGI",art:"Art. 145",idee:"Conditions mère-fille",cont:"Mère IS + participation ≥ 5 % + pleine propriété ≥ 2 ans (ou engagement) + filiale IS équivalent.",prio:1},
+  {id:48,cat:"IS",src:"CGI",art:"Art. 216",idee:"Exo dividendes mère-fille",cont:"95 % exonérés. QPFC de 5 % réintégrée dans résultat imposable mère. Évite double imposition.",prio:1},
+  {id:49,cat:"IS",src:"CGI",art:"Art. 219 I a quater",idee:"PV LT titres participation",cont:"PV LT exonérées 100 % (taux 0 %) sous réserve QPFC 12 % réintégrée. Conditions : ≥ 2 ans.",prio:1},
+  {id:50,cat:"IS",src:"CGI",art:"Art. 219 I a quinquies",idee:"PV LT résiduel IS 15 %",cont:"Actifs non amortissables ≥ 2 ans hors titres participation → taux IS réduit 15 %.",prio:3},
+  {id:51,cat:"IS",src:"CGI",art:"Art. 219 I a septies",idee:"MV LT entreprises liées",cont:"MV sur titres < 2 ans entre entreprises liées → report déduction jusqu'à sortie réelle du groupe.",prio:4},
+  {id:52,cat:"IS",src:"CGI",art:"Art. 109",idee:"Revenus réputés distribués",cont:"Tout bénéfice IS non mis en réserve ni incorporé au capital = présumé distribué aux associés. Taxé en RCM.",prio:1},
+  {id:53,cat:"IS",src:"CGI",art:"Art. 110",idee:"Distribution présumée",cont:"Dividendes présumés à parts égales si répartition non justifiée. Taxés en RCM.",prio:3},
+  {id:54,cat:"IS",src:"CGI",art:"Art. 111",idee:"RRD avances associés",cont:"Avances, prêts, comptes courants non remboursés = revenus distribués. Taxés RCM sans abattement.",prio:2},
+  {id:55,cat:"IS",src:"CGI",art:"Art. 8",idee:"Translucidité",cont:"SNC, commandite simple, EURL opt. IR, sociétés civiles → pas d'IS. Associés imposés sur quote-part même si non distribué.",prio:1},
+  {id:56,cat:"IS",src:"CGI",art:"Art. 60",idee:"Quote-part associés",cont:"Associés imposés proportionnellement à leurs droits dans la catégorie de l'activité (BIC/BNC/BA/RF).",prio:2},
+  {id:57,cat:"IS",src:"CGI",art:"Art. 220 quater",idee:"LBO / rachat entreprise",cont:"Holding de rachat déduit intérêts d'emprunt via intégration fiscale avec la cible.",prio:5},
+  {id:58,cat:"IS",src:"CGI",art:"Art. 39 terdecies IP Box",idee:"IP Box brevets 10 %",cont:"Produits nets concession brevets, logiciels originaux, COV → 10 % IS. Nexus approach depuis 2019.",prio:3},
+  {id:59,cat:"IS",src:"CGI",art:"Art. 44 sexies A",idee:"JEI",cont:"Exo IS 100 % (2 ex. bénéf.) puis 50 % (3 suivants). < 8 ans + PME + R&D ≥ 15 % charges.",prio:3},
+  {id:60,cat:"IS",src:"CGI",art:"Art. 244 quater B",idee:"CIR",cont:"30 % dépenses R&D ≤ 100 M€ (5 % au-delà). Imputable IS. Remboursable immédiatement PME/JEI.",prio:3},
+  {id:61,cat:"IS",src:"BOFiP",art:"BOI-IS-BASE-10",idee:"Base imposable IS",cont:"Résultat fiscal IS, retraitements extra-comptables, liasses 2058.",prio:4},
+  {id:62,cat:"IS",src:"BOFiP",art:"BOI-IS-GPE-20",idee:"Intégration fiscale commentée",cont:"Conditions, calcul résultat d'ensemble, neutralisations obligatoires et optionnelles.",prio:4},
+  {id:63,cat:"IS",src:"BOFiP",art:"BOI-IS-LIQ-20",idee:"Calcul IS commenté",cont:"Modalités liquidation IS, acomptes, solde, taux réduit PME.",prio:5},
+  {id:64,cat:"IS",src:"BOFiP",art:"BOI-BIC-RICI-10-10",idee:"CIR commenté",cont:"Dépenses éligibles, calcul, déclaration, remboursement, contrôle.",prio:5},
+  {id:65,cat:"IS",src:"BOFiP",art:"BOI-IS-CHAMP-70",idee:"Régimes optionnels IS",cont:"Option IS sociétés de personnes. Irrévocabilité après 5 ans.",prio:6},
+  {id:66,cat:"PARTICULIER",src:"CGI",art:"Art. 79",idee:"TS revenu global",cont:"TS, pensions, rentes viagères concourent à la formation du revenu global servant de base à l'IR.",prio:2},
+  {id:67,cat:"PARTICULIER",src:"CGI",art:"Art. 80",idee:"Définition TS",cont:"Salaires, traitements, indemnités, avantages en nature/argent, pourboires. Assimilés : gérants maj. SARL (art. 62).",prio:1},
+  {id:68,cat:"PARTICULIER",src:"CGI",art:"Art. 81",idee:"Exonérations TS",cont:"Indemnités licenciement (limites légales), participation/intéressement, remboursements frais pro, tickets-restaurant.",prio:2},
+  {id:69,cat:"PARTICULIER",src:"CGI",art:"Art. 83",idee:"Abattement 10 % TS",cont:"Abattement 10 % (min 495 €, max 14 426 €). Option frais réels : déduction justifiée, renonciation à l'abattement.",prio:1},
+  {id:70,cat:"PARTICULIER",src:"CGI",art:"Art. 197",idee:"Barème IR",cont:"0 % / 11 % / 30 % / 41 % / 45 %. Appliqué sur revenu net global / N parts (quotient familial).",prio:1},
+  {id:71,cat:"PARTICULIER",src:"CGI",art:"Art. 193",idee:"Quotient familial",cont:"Revenu / N parts → impôt × N. Plafonnement des effets des demi-parts supplémentaires.",prio:2},
+  {id:72,cat:"PARTICULIER",src:"CGI",art:"Art. 14",idee:"Revenus fonciers",cont:"Revenus des propriétés bâties/non bâties. Titulaire des loyers (usufruitier si usufruit) est imposé.",prio:2},
+  {id:73,cat:"PARTICULIER",src:"CGI",art:"Art. 28",idee:"Revenu net foncier",cont:"Revenu brut – charges déductibles (intérêts emprunt, travaux entretien/réparation, assurance, taxe foncière).",prio:2},
+  {id:74,cat:"PARTICULIER",src:"CGI",art:"Art. 31",idee:"Charges déductibles RF",cont:"Liste limitative : intérêts d'emprunt, réparations/entretien, frais gestion, assurance, taxe foncière.",prio:2},
+  {id:75,cat:"PARTICULIER",src:"CGI",art:"Art. 156 I",idee:"Déficit foncier",cont:"Déficit foncier (hors intérêts) imputable revenu global dans limite 10 700 €. Excédent reporté 10 ans sur RF.",prio:1},
+  {id:76,cat:"PARTICULIER",src:"CGI",art:"Art. 150 U",idee:"PV immobilières particuliers",cont:"19 % IR + 18,6 % PS = 37,6 %. Exo résidence principale. Abattement : 6 %/an de 6e à 21e, 4 % la 22e → exo IR à 22 ans, PS à 30 ans.",prio:1},
+  {id:77,cat:"PARTICULIER",src:"CGI",art:"Art. 150-0 A",idee:"PV mobilières particuliers",cont:"PFU 31,4 % (12,8 % IR + 18,6 % PS). Option barème progressif si plus favorable.",prio:1},
+  {id:78,cat:"PARTICULIER",src:"CGI",art:"Art. 150-0 D",idee:"Abattements durée détention",cont:"Sous barème : 50 % (2-8 ans), 65 % (> 8 ans). Dirigeants retraite : abattement fixe 500 000 €.",prio:3},
+  {id:79,cat:"PARTICULIER",src:"CGI",art:"Art. 150-0 B ter",idee:"Report apport-cession",cont:"PV lors apport à société contrôlée → report automatique. PV imposée à la cession ultérieure.",prio:3},
+  {id:80,cat:"PARTICULIER",src:"CGI",art:"Art. 150-0 VH bis",idee:"Crypto-actifs",cont:"PFU 31,4 %. Sursis échanges crypto/crypto sans soulte. Exo si cessions ≤ 305 €/an. Formule portefeuille unique.",prio:4},
+  {id:81,cat:"PARTICULIER",src:"CGI",art:"Art. 108",idee:"Revenus distribués RCM",cont:"Dividendes : PFU 31,4 % (12,8 % IR + 18,6 % PS) ou option barème avec abattement 40 %.",prio:2},
+  {id:82,cat:"PARTICULIER",src:"CGI",art:"Art. 125 A",idee:"PFU RCM",cont:"PFU 12,8 % + 18,6 % PS = 31,4 %. Option barème si plus favorable.",prio:2},
+  {id:83,cat:"PARTICULIER",src:"CGI",art:"Art. 158 3-2°",idee:"Abattement 40 % dividendes",cont:"Sous option barème, abattement 40 % sur dividendes sociétés françaises soumises à IS.",prio:2},
+  {id:84,cat:"PARTICULIER",src:"CGI",art:"Art. 964",idee:"Champ IFI",cont:"Personnes physiques dont patrimoine immobilier net > 1,3 M€ au 1er janvier. Barème progressif à partir de 800 000 €.",prio:2},
+  {id:85,cat:"PARTICULIER",src:"CGI",art:"Art. 965",idee:"Actifs imposables IFI",cont:"Immeubles bâtis/non bâtis, droits réels, parts SCI/SCPI à proportion immobilière. Biens professionnels exonérés.",prio:2},
+  {id:86,cat:"PARTICULIER",src:"CGI",art:"Art. 974",idee:"Dettes déductibles IFI",cont:"Emprunts immobiliers, travaux à payer, impôts dus sur l'immobilier.",prio:3},
+  {id:87,cat:"PARTICULIER",src:"CGI",art:"Art. 978",idee:"Réduction IFI dons",cont:"75 % des dons à organismes d'intérêt général dans la limite de 50 000 €.",prio:4},
+  {id:88,cat:"PARTICULIER",src:"CGI",art:"Art. 156 I 1 bis",idee:"Déficit BIC non pro",cont:"Déficit BIC non pro uniquement imputable sur bénéfices BIC non pro des 6 années suivantes.",prio:4},
+  {id:89,cat:"PARTICULIER",src:"CGI",art:"Art. 200",idee:"Réduction IR dons",cont:"66 % dans limite 20 % du revenu. Aide personnes en difficulté : 75 % dans limite 1 000 €.",prio:3},
+  {id:90,cat:"PARTICULIER",src:"CGI",art:"Art. 163 quatervicies",idee:"Déduction PER/PERP",cont:"Versements PER déductibles dans limite 10 % revenus professionnels.",prio:3},
+  {id:91,cat:"PARTICULIER",src:"BOFiP",art:"BOI-RSA-BASE-30",idee:"Frais pro TS",cont:"Abattement 10 %, conditions frais réels, dépenses admises (transport, repas, doc pro).",prio:3},
+  {id:92,cat:"PARTICULIER",src:"BOFiP",art:"BOI-RFPI-BASE-10",idee:"Base imposable RF",cont:"Micro-foncier (seuil 15 000 €, abattement 30 %), charges déductibles.",prio:3},
+  {id:93,cat:"PARTICULIER",src:"BOFiP",art:"BOI-RFPI-PVI-20",idee:"Calcul PV immobilière",cont:"PV brute, abattements, forfaits 7,5 % et 15 %, rôle du notaire.",prio:4},
+  {id:94,cat:"PARTICULIER",src:"BOFiP",art:"BOI-RPPM-PVBMC-30",idee:"PV crypto-actifs",cont:"Formule portefeuille unique, sursis crypto/crypto, seuil 305 €, requalification BNC si habituel.",prio:5},
+  {id:95,cat:"PARTICULIER",src:"BOFiP",art:"BOI-RPPM-RCM-20",idee:"Dividendes commentés",cont:"Option barème, abattement 40 %, prélèvement à la source, CSG déductible.",prio:4},
+  {id:96,cat:"PARTICULIER",src:"BOFiP",art:"BOI-PAT-IFI-20",idee:"Assiette IFI",cont:"Valorisation biens, abattement RP 30 %, dettes, usufruit.",prio:4},
+  {id:97,cat:"PARTICULIER",src:"BOFiP",art:"BOI-RSA-PENS-30-20",idee:"Rentes viagères",cont:"En TS avec abattement selon âge : 70 % si ≥ 70 ans / 60 % si 60-69 / 50 % si 50-59 / 30 % si < 50 ans.",prio:5},
+  {id:98,cat:"CF",src:"CGI",art:"Art. 1727",idee:"Intérêts de retard",cont:"0,20 %/mois (2,4 %/an). Automatiques, indépendants de la bonne foi. S'ajoutent aux droits rappelés.",prio:1},
+  {id:99,cat:"CF",src:"CGI",art:"Art. 1728",idee:"Majoration défaut déclaration",cont:"10 % (spontané hors délai) / 40 % (dépôt dans 30 j après MED) / 80 % (non-dépôt après MED).",prio:1},
+  {id:100,cat:"CF",src:"CGI",art:"Art. 1729",idee:"Majorations manquements",cont:"40 % manquement délibéré / 80 % abus de droit ou manœuvres frauduleuses.",prio:1},
+  {id:101,cat:"CF",src:"LPF",art:"Art. L64",idee:"Abus de droit",cont:"Actes fictifs ou à but exclusivement fiscal → requalification + majoration 80 %.",prio:2},
+  {id:102,cat:"CF",src:"LPF",art:"Art. L64 A",idee:"Mini abus de droit",cont:"But principalement (non exclusivement) fiscal → requalification + majoration 40 %. Depuis 2021.",prio:2},
+  {id:103,cat:"CF",src:"CGI",art:"Art. 1730",idee:"Majoration retard paiement",cont:"10 % pour tout impôt non payé à l'échéance légale.",prio:3},
+  {id:104,cat:"CF",src:"CGI",art:"Art. 168",idee:"Signes extérieurs de richesse",cont:"Évaluation forfaitaire revenu à partir du train de vie si > revenu déclaré.",prio:4},
+  {id:105,cat:"CF",src:"CGI",art:"Art. 242 bis",idee:"Déclaration plateformes",cont:"Opérateurs plateformes déclarent les revenus perçus par leurs utilisateurs.",prio:4},
+  {id:106,cat:"CF",src:"BOFiP",art:"BOI-CF-INF-10",idee:"Infractions et pénalités",cont:"Détail majorations, intérêts, conditions d'application, cumul possible.",prio:3},
+  {id:107,cat:"CF",src:"BOFiP",art:"BOI-CF-PGR-10",idee:"Procédures de contrôle",cont:"Vérification comptabilité, examen contradictoire, droit de communication.",prio:5},
+];
+
+// ══════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════
+const SK = 'dcg2_v4';
+let state = {
+  view: 'dashboard',
+  statuts: {},
+  quiz: { queue:[], idx:0, mode:'art', flipped:false, score:0, done:false, filter:'En cours' },
+  art: { cat:'TOUS', stat:'TOUS', search:'' }
+};
+
+function loadState(){
+  try{ const r=localStorage.getItem(SK); if(r) state.statuts=JSON.parse(r); }catch{}
+}
+function saveStatuts(){
+  try{ localStorage.setItem(SK, JSON.stringify(state.statuts)); }catch{}
+}
+function setStatut(id, val){
+  state.statuts[id]=val; saveStatuts(); render();
+}
+function cycleStatut(id){
+  const cur=state.statuts[id]||'Pas appris';
+  const nxt=cur==='Pas appris'?'En cours':cur==='En cours'?'Acquis':'Pas appris';
+  setStatut(id,nxt);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════════
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function startQuiz(filter){
+  const pool=ARTS.filter(a=>{
+    const s=state.statuts[a.id]||'Pas appris';
+    if(filter==='BOTH') return s==='Acquis'||s==='En cours';
+    return s===filter;
+  });
+  if(!pool.length){ alert('Aucun article avec ce statut. Modifie des statuts d\'abord !'); return; }
+  state.quiz={ queue:shuffle(pool), idx:0, mode:Math.random()<.5?'art':'cont', flipped:false, score:0, done:false, filter };
+  state.view='quiz'; render();
+}
+
+function checkEnCours(){
+  const nb=Object.values(state.statuts).filter(s=>s==='En cours').length;
+  if(nb===10){ alert('✅ Parfait ! Tu as exactement 10 articles En cours.'); return; }
+  if(nb>10){
+    const surplus=nb-10;
+    const toRm=ARTS.filter(a=>state.statuts[a.id]==='En cours').sort((a,b)=>b.prio-a.prio).slice(0,surplus);
+    const msg=`Tu as ${nb} En cours (surplus de ${surplus}).\n\nLes moins prioritaires à retirer :\n${toRm.map(a=>`[P${a.prio}] ${a.art} — ${a.idee}`).join('\n')}\n\nAppliquer automatiquement ?`;
+    if(confirm(msg)){ toRm.forEach(a=>{ state.statuts[a.id]='Pas appris'; }); saveStatuts(); render(); }
+  } else {
+    const manque=10-nb;
+    const sugg=ARTS.filter(a=>!state.statuts[a.id]||state.statuts[a.id]==='Pas appris').sort((a,b)=>a.prio-b.prio).slice(0,manque);
+    const msg=`Tu as seulement ${nb} En cours.\nIl en faut ${manque} de plus.\n\nSuggestions :\n${sugg.map(a=>`[P${a.prio}] ${a.art} — ${a.idee}`).join('\n')}\n\nAppliquer automatiquement ?`;
+    if(confirm(msg)){ sugg.forEach(a=>{ state.statuts[a.id]='En cours'; }); saveStatuts(); render(); }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// RENDER HELPERS
+// ══════════════════════════════════════════════════════════════════
+function badge(id){
+  const s=state.statuts[id]||'Pas appris';
+  const c=STATUS[s];
+  return `<button class="badge" onclick="cycleStatut(${id})" style="background:${c.bg};color:${c.color};border-color:${c.color}40">${c.emoji} ${s}</button>`;
+}
+
+function catChip(cat, active){
+  const cfg=CATS[cat];
+  const style=active?`background:${cfg.bg};color:${cfg.accent};border-color:${cfg.accent}`:'';
+  return `<button class="chip ${active?'active':''}" style="${style}" onclick="setArtCat('${cat}')">${cfg.label}</button>`;
+}
+
+function statChip(s, active){
+  const cfg=STATUS[s];
+  const style=active?`background:${cfg.bg};color:${cfg.color};border-color:${cfg.color}60`:'';
+  return `<button class="chip ${active?'active':''}" style="${style}" onclick="setArtStat('${s}')">${cfg.emoji} ${s}</button>`;
+}
+
+function navBtn(id, icon, label){
+  const active=state.view===id;
+  const col=active?'#7c6af7':'#4a4a6a';
+  return `<button class="nav-btn" style="color:${col}" onclick="goTo('${id}')"><span class="icon">${icon}</span><span class="lbl">${label}</span></button>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// VIEWS
+// ══════════════════════════════════════════════════════════════════
+function renderDashboard(){
+  const total=ARTS.length;
+  const acq=Object.values(state.statuts).filter(s=>s==='Acquis').length;
+  const enc=Object.values(state.statuts).filter(s=>s==='En cours').length;
+  const pas=total-acq-enc;
+  const pct=Math.round(acq/total*100);
+
+  const catCards=Object.entries(CATS).map(([cat,cfg])=>{
+    const arts=ARTS.filter(a=>a.cat===cat);
+    const a2=arts.filter(a=>state.statuts[a.id]==='Acquis').length;
+    const e2=arts.filter(a=>state.statuts[a.id]==='En cours').length;
+    const p=Math.round(a2/arts.length*100);
+    return `<div class="cat-card" style="background:${cfg.bg};border:1px solid ${cfg.accent}30">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="cat-name" style="color:${cfg.accent}">${cfg.label}</span>
+        <span class="cat-pct" style="color:${cfg.accent}">${p}%</span>
+      </div>
+      <div class="cat-prog" style="background:${cfg.accent}20">
+        <div class="cat-prog-bar" style="width:${p}%;background:${cfg.accent}"></div>
+      </div>
+      <div class="cat-info">${a2} acquis · ${e2} en cours · ${arts.length} total</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="view">
+    <div style="margin-bottom:18px">
+      <div style="font-size:10px;letter-spacing:3px;color:#7c6af7;text-transform:uppercase;margin-bottom:4px">DCG2 — Fiscalité</div>
+      <h1 style="font-size:26px;font-weight:800;color:#f1f0ff">Tableau de bord</h1>
+    </div>
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:12px;color:#8b8ba7">Progression globale</span>
+        <span style="font-size:24px;font-weight:800;color:#7c6af7">${pct}%</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%;background:linear-gradient(90deg,#5a4fd4,#7c6af7)"></div></div>
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#22c55e">${acq}</div><div class="stat-lbl">Acquis</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#eab308">${enc}</div><div class="stat-lbl">En cours</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#ef4444">${pas}</div><div class="stat-lbl">Pas appris</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#8b8ba7">${total}</div><div class="stat-lbl">Total</div></div>
+      </div>
+    </div>
+    <div class="cat-grid">${catCards}</div>
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:11px;font-weight:700;color:#8b8ba7;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Lancer un quiz</div>
+      <button class="qbtn" style="background:#14532d;border-color:#16653440" onclick="startQuiz('Acquis')">✅ Quiz — Acquis</button>
+      <button class="qbtn" style="background:#713f12;border-color:#85530e40" onclick="startQuiz('En cours')">📖 Quiz — En cours</button>
+      <button class="qbtn" style="background:#312e81;border-color:#4338ca40;margin-bottom:0" onclick="startQuiz('BOTH')">🔀 Quiz — Acquis + En cours</button>
+    </div>
+    <button class="btn" style="background:#854d0e;color:#fff;margin-bottom:8px" onclick="checkEnCours()">🎯 Vérifier les 10 En cours</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-ghost" onclick="goTo('articles')">📚 Articles</button>
+      <button class="btn" style="background:#4a1010;color:#fff" onclick="resetAll()">🔄 Reset</button>
+    </div>
+  </div>`;
+}
+
+function renderArticles(){
+  const {cat,stat,search}=state.art;
+  const filtered=ARTS.filter(a=>{
+    const s=state.statuts[a.id]||'Pas appris';
+    if(cat!=='TOUS'&&a.cat!==cat) return false;
+    if(stat!=='TOUS'&&s!==stat) return false;
+    if(search){ const q=search.toLowerCase(); if(!a.art.toLowerCase().includes(q)&&!a.idee.toLowerCase().includes(q)&&!a.cont.toLowerCase().includes(q)) return false; }
+    return true;
+  });
+
+  const catChips=['TOUS',...Object.keys(CATS)].map(c=>{
+    if(c==='TOUS') return `<button class="chip ${cat==='TOUS'?'active':''}" style="${cat==='TOUS'?'background:#2a2a38;color:#f1f0ff;border-color:#7c6af7':''}" onclick="setArtCat('TOUS')">Tous</button>`;
+    return catChip(c, cat===c);
+  }).join('');
+
+  const statChips=['TOUS','Pas appris','En cours','Acquis'].map(s=>{
+    if(s==='TOUS') return `<button class="chip ${stat==='TOUS'?'active':''}" style="${stat==='TOUS'?'background:#2a2a38;color:#f1f0ff;border-color:#7c6af7':''}" onclick="setArtStat('TOUS')">Tous</button>`;
+    return statChip(s, stat===s);
+  }).join('');
+
+  const cards=filtered.map(a=>{
+    const cfg=CATS[a.cat];
+    return `<div class="art-card" style="border-left-color:${cfg.accent}">
+      <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;flex-wrap:wrap">
+        <span class="art-num mono" style="color:${cfg.accent}">${a.art}</span>
+        <span class="art-meta">${a.src} · P${a.prio}</span>
+      </div>
+      <div class="art-idee">${a.idee}</div>
+      <div class="art-cont">${a.cont}</div>
+      <div class="art-footer">${badge(a.id)}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="view">
+    <h2 style="font-size:20px;font-weight:800;margin-bottom:12px;color:#f1f0ff">📚 Articles <span style="font-size:12px;color:#8b8ba7;font-weight:400">(${filtered.length})</span></h2>
+    <input class="search-input" type="text" placeholder="Rechercher..." value="${search.replace(/"/g,'&quot;')}" oninput="setArtSearch(this.value)">
+    <div class="filters">${catChips}</div>
+    <div class="filters" style="margin-bottom:10px">${statChips}</div>
+    <div style="font-size:10px;color:#4a4a6a;margin-bottom:8px">Tap le badge pour changer le statut</div>
+    ${cards||'<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">Aucun résultat</div></div>'}
+  </div>`;
+}
+
+function renderQuiz(){
+  const q=state.quiz;
+  if(q.done || q.queue.length===0){
+    const total=q.queue.length;
+    const pct=total>0?Math.round(q.score/total*100):0;
+    const icon=pct===100?'🏆':pct>=80?'🎯':pct>=60?'📈':'💡';
+    const msg=pct===100?'🔥 PARFAIT ! Machine de guerre !':pct>=80?'💪 Excellent ! Encore un effort !':pct>=60?'📚 Bon travail, continue !':'🧠 À retravailler… tu y arriveras !';
+    return `<div class="result-screen">
+      <div class="result-icon">${icon}</div>
+      <div class="result-title" style="color:#f1f0ff">Quiz terminé !</div>
+      <div class="score-big">${pct}%</div>
+      <div style="color:#8b8ba7;font-size:13px;margin-bottom:4px">${q.score} / ${total} bonnes réponses</div>
+      <div class="score-msg">${msg}</div>
+      <button class="btn btn-primary" onclick="goTo('dashboard')">← Retour au dashboard</button>
+    </div>`;
+  }
+
+  const art=q.queue[q.idx];
+  const cfg=CATS[art.cat];
+  const prog=q.idx/q.queue.length;
+  const question=q.mode==='art'
+    ?{label:`Que dit cet article ?`,value:art.art,sub:art.idee}
+    :{label:`Quel article correspond ?`,value:art.idee,sub:''};
+  const answer=q.mode==='art'?art.cont:art.art;
+
+  const answerBlock=q.flipped?`
+    <div class="answer-card">
+      <div class="answer-label">Réponse</div>
+      <div class="answer-text">${answer}</div>
+    </div>
+    <div class="quiz-actions">
+      <button class="btn" style="background:#166534;color:#fff;font-size:12px;padding:10px 0" onclick="quizAnswer(true)">✅ Correct</button>
+      <button class="btn" style="background:#7f1d1d;color:#fff;font-size:12px;padding:10px 0" onclick="quizAnswer(false)">❌ Faux</button>
+      <button class="btn btn-ghost" style="font-size:12px;padding:10px 0" onclick="goTo('dashboard')">⏹ Stop</button>
+    </div>`
+    :`<button class="btn btn-primary" onclick="quizFlip()">👁 Voir la réponse</button>`;
+
+  return `<div class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span style="font-size:12px;color:#8b8ba7">${q.idx+1} / ${q.queue.length}</span>
+      <span style="font-size:12px;color:#7c6af7;font-weight:700">Score : ${q.score}</span>
+    </div>
+    <div class="prog-wrap" style="height:4px;margin-bottom:16px">
+      <div class="prog-bar" style="width:${prog*100}%;background:#7c6af7"></div>
+    </div>
+    <div class="quiz-card" style="background:${cfg.bg};border-color:${cfg.accent}40">
+      <div class="quiz-label" style="color:${cfg.accent}">${cfg.label} · ${question.label}</div>
+      <div class="quiz-question">${question.value}</div>
+      ${question.sub?`<div class="quiz-sub">${question.sub}</div>`:''}
+    </div>
+    ${answerBlock}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ACTIONS
+// ══════════════════════════════════════════════════════════════════
+function goTo(v){ state.view=v; render(); }
+function setArtCat(c){ state.art.cat=c; render(); }
+function setArtStat(s){ state.art.stat=s; render(); }
+function setArtSearch(v){ state.art.search=v; render(); }
+function quizFlip(){ state.quiz.flipped=true; render(); }
+function quizAnswer(correct){
+  const q=state.quiz;
+  const art=q.queue[q.idx];
+  if(correct){ q.score++; setStatut(art.id,'Acquis'); }
+  else setStatut(art.id,'En cours');
+  if(q.idx+1>=q.queue.length) q.done=true;
+  else { q.idx++; q.mode=Math.random()<.5?'art':'cont'; q.flipped=false; }
+  render();
+}
+function resetAll(){
+  if(confirm('Remettre TOUS les statuts à Pas appris ?')){ state.statuts={}; saveStatuts(); render(); }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════════════
+function render(){
+  const nav = state.view!=='quiz' ? `<nav class="fixed-nav">
+    ${navBtn('dashboard','🏠','Accueil')}
+    ${navBtn('articles','📚','Articles')}
+  </nav>` : '';
+
+  let content='';
+  if(state.view==='dashboard') content=renderDashboard();
+  else if(state.view==='articles') content=renderArticles();
+  else if(state.view==='quiz') content=renderQuiz();
+
+  document.getElementById('app').innerHTML=content+nav;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+loadState();
+render();
+</script>
+</body>
+</html>
